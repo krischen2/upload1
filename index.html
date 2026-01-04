@@ -1,0 +1,1410 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+  <title>CityHunter · 上海攻略（小红书两页预览）</title>
+  <style>
+    :root{
+      --bg0:#07080f;
+      --bg1:#0b0f1f;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.12);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.62);
+      --muted2: rgba(255,255,255,.46);
+      --pink: rgba(255, 77, 173, 1);
+      --pink2: rgba(255, 77, 173, .25);
+      --purple: rgba(155, 96, 255, 1);
+      --purple2: rgba(155, 96, 255, .22);
+      --cyan: rgba(60, 220, 255, 1);
+      --cyan2: rgba(60, 220, 255, .20);
+      --mint: rgba(60, 255, 170, 1);
+      --mint2: rgba(60, 255, 170, .16);
+      --radius: 22px;
+      --radius2: 28px;
+      --shadow: 0 22px 60px rgba(0,0,0,.45);
+      --shadow2: 0 14px 28px rgba(0,0,0,.35);
+      --font: ui-rounded, system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:var(--font);
+      background:
+        radial-gradient(900px 520px at 10% 0%, rgba(255,77,173,.26), transparent 60%),
+        radial-gradient(900px 520px at 90% 0%, rgba(155,96,255,.22), transparent 60%),
+        radial-gradient(900px 520px at 50% 100%, rgba(60,220,255,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      color:var(--text);
+      overflow-x:hidden;
+    }
+
+    /* --- centered phone preview --- */
+    .stage{
+      min-height:100%;
+      display:grid;
+      place-items:center;
+      padding:18px 12px 28px;
+    }
+    .phone{
+      width:min(420px, 100%);
+      border-radius: 34px;
+      background: rgba(255,255,255,.04);
+      border:1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .safeTop{height: env(safe-area-inset-top); background: rgba(0,0,0,.10);}
+    .safeBottom{height: env(safe-area-inset-bottom); background: rgba(0,0,0,.10);}
+
+    /* --- pages --- */
+    .page{display:none; min-height: 780px; background: transparent;}
+    .page.active{display:block;}
+    .topbar{
+      position:sticky; top:0;
+      z-index:20;
+      padding: 12px 14px 10px;
+      background: rgba(0,0,0,.22);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+    }
+    .row{display:flex; align-items:center; gap:10px;}
+    .spacer{flex:1}
+    .brand{
+      display:flex; align-items:center; gap:8px;
+      font-weight:900;
+      letter-spacing:.2px;
+    }
+    .brandBadge{
+      font-size:11px; font-weight:900;
+      padding:6px 10px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 999px;
+      color: rgba(255,255,255,.78);
+    }
+    .cityChip{
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      font-size:12px; font-weight:900;
+      color: rgba(255,255,255,.84);
+      cursor:pointer;
+      user-select:none;
+    }
+    .ico{
+      width:18px;height:18px; display:inline-block;
+    }
+    .iconBtn{
+      width:42px; height:42px;
+      display:grid; place-items:center;
+      border-radius: 16px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.12);
+      box-shadow: 0 10px 18px rgba(0,0,0,.26);
+      cursor:pointer;
+      user-select:none;
+    }
+    .search{
+      margin-top:10px;
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .search input{
+      width:100%;
+      border:0; outline:0;
+      background: transparent;
+      color: rgba(255,255,255,.92);
+      font-size:13px;
+      font-weight:800;
+    }
+    .search input::placeholder{color: rgba(255,255,255,.50); font-weight:800;}
+    .content{padding: 12px 14px 16px;}
+    .panel{
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      border-radius: 18px;
+      padding: 12px;
+      overflow:hidden;
+    }
+    .panelHead{
+      display:flex; align-items:center; gap:10px;
+      font-size:12px; font-weight:900;
+      color: rgba(255,255,255,.82);
+      margin-bottom:10px;
+    }
+    .panelHead .muted{color: rgba(255,255,255,.55); font-weight:800;}
+    .link{
+      color: rgba(255,255,255,.70);
+      font-weight:900;
+      cursor:pointer;
+      user-select:none;
+      padding:6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+    }
+    .chips{display:flex; flex-wrap:wrap; gap:8px;}
+    .chip{
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.84);
+      font-size:12px; font-weight:900;
+      cursor:pointer;
+      user-select:none;
+    }
+    .chip .badge{
+      font-size:11px; font-weight:900;
+      padding:5px 9px;
+      border-radius: 999px;
+      background: rgba(255,77,173,.16);
+      border:1px solid rgba(255,77,173,.26);
+      color: rgba(255,255,255,.82);
+    }
+
+    /* --- feed cards (XHS-like) --- */
+    .grid{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    .card{
+      border-radius: 22px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      overflow:hidden;
+      box-shadow: 0 18px 34px rgba(0,0,0,.28);
+      cursor:pointer;
+      user-select:none;
+      transition: transform .12s ease, filter .12s ease;
+    }
+    .card:active{transform: scale(.985); filter: brightness(1.05);}
+    .cover{
+      height: 170px;
+      position:relative;
+      overflow:hidden;
+      background: radial-gradient(300px 200px at 20% 10%, rgba(255,77,173,.35), transparent 60%),
+                  radial-gradient(300px 200px at 80% 0%, rgba(155,96,255,.28), transparent 60%),
+                  radial-gradient(300px 220px at 50% 120%, rgba(60,220,255,.16), transparent 60%),
+                  rgba(255,255,255,.06);
+    }
+    .cover::before{
+      content:"";
+      position:absolute; inset:-40px;
+      background: conic-gradient(from 180deg, rgba(255,77,173,.18), rgba(60,220,255,.12), rgba(155,96,255,.16), rgba(255,77,173,.18));
+      filter: blur(16px);
+      opacity:.9;
+      transform: rotate(10deg);
+    }
+    .cover .sticker{
+      position:absolute; inset:0;
+      display:grid; place-items:center;
+      opacity: .92;
+      transform: translateY(4px);
+      pointer-events:none;
+    }
+    .cover .tape{
+      position:absolute; top:10px; right:10px;
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      transform: rotate(8deg);
+      font-size:11px; font-weight:900;
+    }
+    .cover .tape span{color: rgba(255,255,255,.86)}
+    .cardBody{
+      padding:10px 10px 12px;
+    }
+    .title{
+      font-size:13px;
+      font-weight:1000;
+      margin:0 0 6px;
+      color: rgba(255,255,255,.92);
+      letter-spacing:.1px;
+    }
+    .meta{
+      font-size:12px;
+      font-weight:850;
+      color: rgba(255,255,255,.58);
+      display:flex; align-items:center; gap:8px;
+      flex-wrap:wrap;
+    }
+    .tagMini{
+      padding:6px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      color: rgba(255,255,255,.68);
+      font-size:11px;
+      font-weight:900;
+    }
+
+    /* --- bottom tabs --- */
+    .tabs{
+      position:sticky;
+      bottom:0;
+      z-index:20;
+      display:flex;
+      gap:8px;
+      padding: 10px 14px 12px;
+      background: rgba(0,0,0,.46);
+      backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+    .tab{
+      flex:1;
+      height: 46px;
+      border-radius: 18px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      font-size:12px;
+      font-weight:1000;
+      color: rgba(255,255,255,.72);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.10);
+      cursor:pointer;
+      user-select:none;
+    }
+    .tab.active{
+      color: rgba(255,255,255,.92);
+      background: linear-gradient(135deg, rgba(255,77,173,.18), rgba(155,96,255,.12));
+      border: 1px solid rgba(255,77,173,.22);
+    }
+
+    /* --- detail page --- */
+    .detailHead{
+      padding: 10px 14px 10px;
+      display:flex; align-items:center; gap:10px;
+      background: rgba(0,0,0,.22);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(255,255,255,.06);
+      position:sticky; top:0; z-index:30;
+    }
+    .detailWrap{padding: 12px 14px 96px;}
+    .hero{
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      overflow:hidden;
+      box-shadow: var(--shadow2);
+    }
+    .heroCover{
+      height: 260px;
+      position:relative;
+      overflow:hidden;
+    }
+    .heroCover .bg{
+      position:absolute; inset:0;
+      background:
+        radial-gradient(420px 320px at 20% 10%, rgba(255,77,173,.32), transparent 62%),
+        radial-gradient(420px 320px at 85% 0%, rgba(155,96,255,.28), transparent 62%),
+        radial-gradient(420px 360px at 50% 120%, rgba(60,220,255,.16), transparent 62%),
+        linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.12));
+    }
+    .heroCover .blob{
+      position:absolute; inset:-50px;
+      background: conic-gradient(from 180deg, rgba(255,77,173,.22), rgba(60,220,255,.14), rgba(155,96,255,.18), rgba(255,77,173,.22));
+      filter: blur(18px);
+      opacity:.9;
+      transform: rotate(12deg);
+    }
+    .heroCover .wave{
+      position:absolute; left:-20px; right:-20px; bottom:-30px; height: 140px;
+      background: rgba(0,0,0,.22);
+      clip-path: path("M0,80 C110,20 210,130 320,70 C420,15 520,130 660,70 L660,200 L0,200 Z");
+      opacity: .85;
+    }
+    .heroCover .topTape{
+      position:absolute; top:12px; right:12px;
+      display:flex; align-items:center; gap:8px;
+      padding:8px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 14px 28px rgba(0,0,0,.25);
+      transform: rotate(8deg);
+      font-size:11px; font-weight:1000;
+    }
+    .heroCover .qface{
+      position:absolute; left:12px; top:12px;
+      width:78px; height:78px;
+      border-radius: 22px;
+      background: rgba(255,255,255,.10);
+      border:1px solid rgba(255,255,255,.14);
+      box-shadow: 0 16px 28px rgba(0,0,0,.22);
+      display:grid; place-items:center;
+      overflow:hidden;
+    }
+    .qface .eyes{display:flex; gap:18px; transform: translateY(-6px);}
+    .qface .eye{width:6px; height:6px; border-radius: 999px; background: rgba(255,255,255,.86);}
+    .qface .cheeks{position:absolute; left:12px; right:12px; bottom:14px; display:flex; justify-content:space-between;}
+    .qface .cheek{width:14px; height:8px; border-radius: 999px; background: rgba(255,77,173,.32);}
+    .qface .qico{position:absolute; width:18px; height:18px; opacity:.92;}
+    .heroInfo{
+      padding: 12px 14px 14px;
+    }
+    .heroTitle{
+      display:flex; align-items:center; gap:10px; flex-wrap:wrap;
+      margin:0 0 10px;
+      font-size:20px;
+      font-weight:1000;
+      letter-spacing:.1px;
+    }
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:7px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.82);
+      font-size:11px;
+      font-weight:1000;
+    }
+    .pill.pink{background: rgba(255,77,173,.14); border-color: rgba(255,77,173,.24);}
+    .pill.mint{background: rgba(60,255,170,.12); border-color: rgba(60,255,170,.22);}
+    .section{
+      margin-top: 12px;
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .sectionHead{
+      display:flex; align-items:center; gap:10px;
+      font-size:13px; font-weight:1000;
+      color: rgba(255,255,255,.86);
+      margin-bottom:10px;
+    }
+    .sectionHead .right{
+      margin-left:auto;
+      font-size:11px; font-weight:1000;
+      color: rgba(255,255,255,.60);
+      padding:6px 10px;
+      border-radius: 999px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .list{
+      display:flex; flex-direction:column; gap:9px;
+    }
+    .li{
+      display:flex; gap:10px; align-items:flex-start;
+      color: rgba(255,255,255,.82);
+      font-size:12px; font-weight:850;
+      line-height: 1.45;
+    }
+    .dot{width:7px;height:7px;border-radius:999px;background: rgba(255,255,255,.82); margin-top:7px; flex:0 0 auto;}
+    .hscroll{display:flex; gap:8px; overflow:auto; padding-bottom:4px;}
+    .routeCard{
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .routeTitle{display:flex; align-items:center; gap:10px; font-size:13px; font-weight:1000; margin:0 0 10px;}
+    .stop{display:flex; gap:10px; align-items:flex-start; margin-top:8px;}
+    .stop .bubble{width:10px;height:10px;border-radius:999px;background: rgba(255,255,255,.86); margin-top:6px;}
+    .stop .name{font-size:12px; font-weight:1000; color: rgba(255,255,255,.90);}
+    .stop .note{font-size:12px; font-weight:850; color: rgba(255,255,255,.70); margin-top:2px;}
+    .stop .min{font-size:11px; font-weight:1000; color: rgba(255,255,255,.58); margin-left:8px;}
+    .chipsMini{display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;}
+
+    /* --- floating action bar --- */
+    .actions{
+      position:fixed;
+      left:50%;
+      transform: translateX(-50%);
+      bottom: 14px;
+      width: min(420px, 100%);
+      padding: 10px 14px;
+      z-index: 60;
+      pointer-events:none;
+    }
+    .actionsInner{
+      pointer-events:auto;
+      display:flex;
+      gap:10px;
+      padding: 10px;
+      border-radius: 22px;
+      background: rgba(0,0,0,.58);
+      border:1px solid rgba(255,255,255,.10);
+      backdrop-filter: blur(16px);
+    }
+    .miniAct{
+      width:78px;
+      height:52px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      border:1px solid rgba(255,255,255,.12);
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      cursor:pointer;
+      user-select:none;
+      color: rgba(255,255,255,.88);
+      font-size:11px;
+      font-weight:1000;
+    }
+    .miniAct.on{
+      background: rgba(255,255,255,.14);
+      border-color: rgba(255,77,173,.22);
+    }
+    .primaryBtn{
+      flex:1;
+      height:52px;
+      border-radius: 18px;
+      background: linear-gradient(135deg, rgba(255,77,173,.22), rgba(155,96,255,.16));
+      border:1px solid rgba(255,77,173,.22);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      cursor:pointer;
+      user-select:none;
+      color: rgba(255,255,255,.94);
+      font-size:14px;
+      font-weight:1000;
+      box-shadow: 0 16px 28px rgba(0,0,0,.22);
+    }
+
+    /* --- bottom sheet (route generator) --- */
+    .sheetOverlay{
+      position:fixed; inset:0;
+      background: rgba(0,0,0,.45);
+      display:none;
+      z-index: 80;
+    }
+    .sheetOverlay.show{display:block;}
+    .sheet{
+      position:absolute; left:50%; transform: translateX(-50%);
+      bottom: 0;
+      width: min(420px, 100%);
+      border-radius: 28px 28px 0 0;
+      background: rgba(10,12,20,.96);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: 0 -30px 60px rgba(0,0,0,.45);
+      overflow:hidden;
+    }
+    .sheetHead{
+      padding: 12px 14px;
+      display:flex; align-items:center; gap:10px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .grab{width:42px;height:5px;border-radius:999px;background: rgba(255,255,255,.16); margin: 6px auto 0;}
+    .sheetBody{padding: 12px 14px 14px; display:flex; flex-direction:column; gap:10px;}
+    .field{
+      padding: 12px;
+      border-radius: 20px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+    }
+    .field label{
+      display:flex; align-items:center; gap:8px;
+      font-size:12px; font-weight:1000; color: rgba(255,255,255,.74);
+      margin-bottom:8px;
+    }
+    select{
+      width:100%;
+      padding: 10px 12px;
+      border-radius: 14px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.90);
+      font-size:13px;
+      font-weight:900;
+      outline:none;
+    }
+    option{background: #0b0f1f;}
+    .sheetBtn{
+      height: 52px;
+      border-radius: 20px;
+      background: linear-gradient(135deg, rgba(255,77,173,.22), rgba(155,96,255,.16));
+      border:1px solid rgba(255,77,173,.22);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:10px;
+      cursor:pointer;
+      user-select:none;
+      font-size:14px;
+      font-weight:1000;
+      color: rgba(255,255,255,.94);
+    }
+    .toast{
+      position: fixed;
+      left:50%;
+      transform: translateX(-50%);
+      top: 14px;
+      z-index: 120;
+      width: min(420px, calc(100% - 24px));
+      display:none;
+    }
+    .toast.show{display:block;}
+    .toastInner{
+      padding: 10px 12px;
+      border-radius: 18px;
+      background: rgba(0,0,0,.62);
+      border:1px solid rgba(255,255,255,.12);
+      backdrop-filter: blur(14px);
+      color: rgba(255,255,255,.88);
+      font-size:12px;
+      font-weight:1000;
+      box-shadow: 0 18px 34px rgba(0,0,0,.30);
+      display:flex; align-items:center; gap:10px;
+    }
+
+    /* small helpers */
+    .hide{display:none !important;}
+    .muted{color: var(--muted);}
+    .kbd{
+      font-size:11px; font-weight:1000;
+      padding: 4px 8px;
+      border-radius: 10px;
+      background: rgba(255,255,255,.06);
+      border:1px solid rgba(255,255,255,.12);
+      color: rgba(255,255,255,.70);
+    }
+    .divider{height: 10px;}
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <div class="phone" id="phone">
+      <div class="safeTop"></div>
+
+      <!-- PAGE 1: FEED -->
+      <section class="page active" id="pageFeed">
+        <div class="topbar">
+          <div class="row">
+            <div class="brand">
+              <span class="ico" data-ico="spark"></span>
+              <span>CityHunter</span>
+              <span class="brandBadge">上海 · 攻略</span>
+            </div>
+            <div class="spacer"></div>
+            <div class="cityChip" title="城市（预览版）">
+              <span class="ico" data-ico="pin"></span>
+              上海
+            </div>
+            <div class="iconBtn" id="btnHelp" title="快捷提示">
+              <span class="ico" data-ico="spark"></span>
+            </div>
+          </div>
+          <div class="search">
+            <span class="ico" data-ico="search"></span>
+            <input id="searchInput" placeholder="搜地点/标签/区域（支持联想建议+最近/热门）" />
+            <span class="kbd" id="kbdEsc">Esc</span>
+          </div>
+        </div>
+
+        <div class="content">
+          <div class="panel" id="suggestPanel">
+            <div class="panelHead">
+              <span class="ico" data-ico="sliders"></span>
+              <span>联想建议</span>
+              <span class="muted" id="suggestHint">（输入试试：外滩 / 咖啡 / 黄浦）</span>
+              <span class="spacer"></span>
+              <span class="link" id="clearRecent">清空最近</span>
+            </div>
+            <div class="chips" id="suggestChips"></div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div class="row" style="margin-top:6px">
+            <div class="panel" style="width:100%">
+              <div class="panelHead">
+                <span class="ico" data-ico="flame"></span>
+                <span>热门推荐</span>
+                <span class="muted">（小红书风两列卡片流）</span>
+              </div>
+              <div class="grid" id="feedGrid"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" data-tab="places"><span class="ico" data-ico="pin"></span>地点</div>
+          <div class="tab" data-tab="hot"><span class="ico" data-ico="flame"></span>热门</div>
+          <div class="tab" data-tab="me"><span class="ico" data-ico="user"></span>我的</div>
+        </div>
+      </section>
+
+      <!-- PAGE 2: DETAIL -->
+      <section class="page" id="pageDetail">
+        <div class="detailHead">
+          <div class="iconBtn" id="btnBack" title="返回"><span class="ico" data-ico="back"></span></div>
+          <div style="display:flex; flex-direction:column; gap:2px;">
+            <div style="font-weight:1000; font-size:13px;" id="detailTitle">地点页</div>
+            <div style="font-weight:900; font-size:12px; color: rgba(255,255,255,.58);" id="detailSub">上海 · 攻略预置内容包</div>
+          </div>
+          <div class="spacer"></div>
+          <div class="iconBtn" id="btnShare" title="分享（预览）"><span class="ico" data-ico="share"></span></div>
+        </div>
+
+        <div class="detailWrap" id="detailWrap">
+          <!-- injected -->
+        </div>
+
+        <div class="actions">
+          <div class="actionsInner">
+            <div class="miniAct" id="actLike"><span class="ico" data-ico="heart"></span><div>喜欢</div></div>
+            <div class="miniAct" id="actSave"><span class="ico" data-ico="bookmark"></span><div>收藏</div></div>
+            <div class="miniAct" id="actWant"><span class="ico" data-ico="spark"></span><div>想去</div></div>
+            <div class="primaryBtn" id="actRoute"><span class="ico" data-ico="route"></span>一键生成路线</div>
+          </div>
+        </div>
+      </section>
+
+      <div class="safeBottom"></div>
+
+      <!-- route bottom sheet -->
+      <div class="sheetOverlay" id="sheetOverlay">
+        <div class="sheet">
+          <div class="grab"></div>
+          <div class="sheetHead">
+            <span class="ico" data-ico="route"></span>
+            <div style="font-weight:1000">一键生成路线</div>
+            <div class="spacer"></div>
+            <div class="iconBtn" id="sheetClose" title="关闭" style="width:38px;height:38px;border-radius:14px;">
+              <span class="ico" data-ico="close"></span>
+            </div>
+          </div>
+          <div class="sheetBody">
+            <div class="field">
+              <label><span class="ico" data-ico="route"></span>模板</label>
+              <select id="selTpl">
+                <option value="threeHours">3小时</option>
+                <option value="halfDay">半日</option>
+                <option value="oneDay">一日</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><span class="ico" data-ico="sliders"></span>偏好</label>
+              <select id="selPref">
+                <option>拍照优先</option>
+                <option>美食优先</option>
+                <option>亲子</option>
+                <option>小众</option>
+              </select>
+            </div>
+            <div class="field">
+              <label><span class="ico" data-ico="pin"></span>交通</label>
+              <select id="selTrans">
+                <option>步行为主</option>
+                <option>地铁</option>
+                <option>打车</option>
+              </select>
+            </div>
+
+            <div class="sheetBtn" id="sheetGen">
+              <span class="ico" data-ico="rocket"></span>
+              生成路线（预置）
+            </div>
+            <div style="font-size:12px;font-weight:900;color:rgba(255,255,255,.60); line-height:1.5;">
+              说明：当前为 <b>冷启动预置内容包</b>。未来你接入高德/LLM，只需要替换“生成逻辑”，UI不用改。
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- toast -->
+      <div class="toast" id="toast">
+        <div class="toastInner">
+          <span class="ico" data-ico="spark"></span>
+          <span id="toastText">提示</span>
+          <span class="spacer"></span>
+          <span class="kbd">OK</span>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    // --- Data (mock Shanghai) ---
+    const places = [
+      {id:"bund", name:"外滩", district:"黄浦", category:"热门景点", heat:15880, tags:["夜景","江景","打卡"], vibe:"night"},
+      {id:"yuyuan", name:"豫园", district:"黄浦", category:"热门景点", heat:13210, tags:["园林","小吃","古风"], vibe:"classic"},
+      {id:"lujiazui", name:"陆家嘴观景区", district:"浦东", category:"热门景点", heat:14100, tags:["天际线","观景","三件套"], vibe:"skyline"},
+      {id:"wukang", name:"武康路", district:"徐汇", category:"拍照街区", heat:12550, tags:["拍照","梧桐","路线"], vibe:"street"},
+      {id:"disney", name:"上海迪士尼度假区", district:"浦东", category:"亲子必去", heat:16020, tags:["烟花","项目顺序","早享"], vibe:"fun"},
+      {id:"nanxiang", name:"南翔馒头店（豫园店）", district:"黄浦", category:"热门餐厅", heat:9800, tags:["小笼包","排队","点单"], vibe:"food"},
+      {id:"anfu", name:"安福路", district:"徐汇", category:"拍照街区", heat:10120, tags:["咖啡","小店","拍照"], vibe:"coffee"},
+      {id:"jingan", name:"静安寺", district:"静安", category:"热门景点", heat:11330, tags:["寺庙","商圈","顺路"], vibe:"temple"},
+    ];
+
+    const hotKeywords = [
+      {type:"place", text:"外滩", badge:"HOT"},
+      {type:"place", text:"武康路", badge:"出片"},
+      {type:"place", text:"静安寺", badge:"顺路"},
+      {type:"tag", text:"咖啡", badge:"☕"},
+      {type:"tag", text:"夜景", badge:"🌙"},
+      {type:"district", text:"黄浦", badge:"区域"},
+      {type:"category", text:"热门餐厅", badge:"吃"},
+    ];
+
+    const packs = {
+      bund: {
+        sourceLabel: "编辑整理 · AI辅助生成（离线）",
+        quickLook: [
+          "夜景最佳：18:30–20:00（工作日更友好）",
+          "三件套取景：外白渡桥 / 乍浦路桥 / 北外滩",
+          "建议地铁2/10号线南京东路站步行"
+        ],
+        bestTime: ["周一-周四 18:00 前", "雨后更出片", "节假日尽量避开 19:00-21:00"],
+        pitfalls: ["桥上风大，带外套", "南京东路口容易拥堵", "热门点位注意看管随身物品"],
+        photoSpots: [
+          {name:"外白渡桥", tip:"拍陆家嘴天际线，尽量靠桥中段"},
+          {name:"乍浦路桥", tip:"人相对少，适合长焦"},
+        ],
+        routes: [
+          {id:"bund_3h", template:"threeHours", title:"外滩夜景速玩（拍照优先）", tags:["夜景","机位","人少"],
+            stops:[
+              {name:"南京东路地铁口", durationMin:15, note:"补给/买水"},
+              {name:"外白渡桥", durationMin:30, note:"天际线机位"},
+              {name:"外滩步道", durationMin:55, note:"沿江散步+夜景"},
+              {name:"北外滩观景点", durationMin:35, note:"人少备选机位"},
+            ]
+          },
+          {id:"bund_half", template:"halfDay", title:"外滩 + 南京路（轻松顺路）", tags:["顺路","逛街","补给"],
+            stops:[
+              {name:"南京东路步行街", durationMin:60, note:"吃喝补给"},
+              {name:"外滩步道", durationMin:70, note:"日落到夜景"},
+              {name:"乍浦路桥", durationMin:35, note:"拍照收尾"},
+            ]
+          },
+          {id:"bund_day", template:"oneDay", title:"外滩 + 豫园 + 城隍庙（经典组合）", tags:["经典","小吃","古风"],
+            stops:[
+              {name:"豫园", durationMin:80, note:"园林+古风出片"},
+              {name:"城隍庙小吃", durationMin:60, note:"建议错峰"},
+              {name:"南京路补给", durationMin:50, note:"咖啡/甜品"},
+              {name:"外滩夜景", durationMin:80, note:"收官机位"},
+            ]
+          },
+        ]
+      },
+      wukang: {
+        sourceLabel: "编辑整理 · AI辅助生成（离线）",
+        quickLook: [
+          "梧桐季（10-12月）最出片，阴天也好看",
+          "建议从“武康大楼”向南走，拍照点更集中",
+          "咖啡密度高：每30-50米一个小店"
+        ],
+        bestTime: ["工作日 10:00 前", "下午 15:00–17:00 光线柔和"],
+        pitfalls: ["周末人流密集", "注意文明拍照不占道"],
+        photoSpots: [
+          {name:"武康大楼拐角", tip:"广角拍建筑线条，站对角线更完整"},
+          {name:"梧桐路段", tip:"逆光树影很出片"},
+        ],
+        routes: [
+          {id:"wk_3h", template:"threeHours", title:"武康路拍照小环线（咖啡+机位）", tags:["拍照","咖啡","不绕路"],
+            stops:[
+              {name:"武康大楼", durationMin:25, note:"经典机位"},
+              {name:"沿武康路南行", durationMin:45, note:"街拍+梧桐"},
+              {name:"咖啡店随机一间", durationMin:40, note:"休息补给"},
+              {name:"安福路收尾", durationMin:40, note:"小店密集"},
+            ]
+          },
+        ]
+      }
+    };
+
+    function fallbackPack(place){
+      return {
+        sourceLabel: "通用模板（待补充）",
+        quickLook: [
+          "这是冷启动预览内容（可后续离线AI补齐）",
+          "建议先补：最佳时间 / 避坑 / 3小时路线",
+          "未来可接入 LLM 自动生成并缓存"
+        ],
+        bestTime: ["工作日更友好", "尽量错峰"],
+        pitfalls: ["信息仅供参考，建议现场为准"],
+        photoSpots: [{name:"推荐机位", tip:"可后续补充"}],
+        routes: [
+          {id:"fallback_3h", template:"threeHours", title:"3小时轻松版", tags:["轻松","顺路"],
+            stops:[
+              {name:"到达地点", durationMin:20, note:"拍照/打卡"},
+              {name:"周边补给", durationMin:40, note:"咖啡/小吃"},
+              {name:"附近散步", durationMin:50, note:"随走随拍"},
+            ]
+          }
+        ]
+      };
+    }
+
+    // --- Storage helpers ---
+    const LS = {
+      get(key, def){ try{ return JSON.parse(localStorage.getItem(key)) ?? def; }catch(e){ return def; } },
+      set(key, val){ localStorage.setItem(key, JSON.stringify(val)); }
+    };
+    const STORE = {
+      recentKey: "ch_recent_v1",
+      likedKey: "ch_liked_v1",
+      savedKey: "ch_saved_v1",
+      wantKey:  "ch_want_v1",
+      recent: LS.get("ch_recent_v1", []),
+      liked: new Set(LS.get("ch_liked_v1", [])),
+      saved: new Set(LS.get("ch_saved_v1", [])),
+      want:  new Set(LS.get("ch_want_v1",  [])),
+      persist(){
+        LS.set(this.recentKey, this.recent);
+        LS.set(this.likedKey, Array.from(this.liked));
+        LS.set(this.savedKey, Array.from(this.saved));
+        LS.set(this.wantKey,  Array.from(this.want));
+      }
+    };
+
+    // --- Icons (cute line SVG) ---
+    const ICONS = {
+      spark: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 L14.6 9.4 L22 12 L14.6 14.6 L12 22 L9.4 14.6 L2 12 L9.4 9.4 Z"/>
+      </svg>`,
+      search: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="10" cy="10" r="6"/><path d="M14.5 14.5 L21 21"/>
+      </svg>`,
+      pin: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22 C7.5 16.2 6 14.1 6 11.5 C6 8.2 8.7 5.5 12 5.5 C15.3 5.5 18 8.2 18 11.5 C18 14.1 16.5 16.2 12 22 Z"/>
+        <circle cx="12" cy="11.5" r="1.7"/>
+      </svg>`,
+      flame: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 2 C14 5 15 7 15 9 C15 10.4 14.3 11.6 13.3 12.4 C12.1 13.3 11 14.5 11 16.2 C11 18.4 12.6 20 14.7 20 C17.2 20 19 17.8 19 15.1 C19 10.7 15.7 7.2 12 2 Z"/>
+        <path d="M10 7 C8 9.4 7 11.1 7 13.2 C7 16.5 9.1 20 12.4 20"/>
+      </svg>`,
+      user: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="8" r="3.3"/><path d="M5 21 C6.8 17.2 9.2 15.6 12 15.6 C14.8 15.6 17.2 17.2 19 21"/>
+      </svg>`,
+      heart: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 21 C7 16.8 4.5 14.5 4.5 11.5 C4.5 9.3 6.2 7.6 8.4 7.6 C10 7.6 11.1 8.4 12 9.6 C12.9 8.4 14 7.6 15.6 7.6 C17.8 7.6 19.5 9.3 19.5 11.5 C19.5 14.5 17 16.8 12 21 Z"/>
+      </svg>`,
+      bookmark: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 4 H17 V21 L12 18.2 L7 21 Z"/>
+      </svg>`,
+      route: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8 6 C12 6 12 18 16 18"/>
+      </svg>`,
+      share: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="12" r="2.2"/><circle cx="18" cy="6" r="2.2"/><circle cx="18" cy="18" r="2.2"/>
+        <path d="M8 12 L16 7"/><path d="M8 12 L16 17"/>
+      </svg>`,
+      clock: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="8"/><path d="M12 12 V7"/><path d="M12 12 L16 14"/>
+      </svg>`,
+      sliders: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 7 H20"/><path d="M4 12 H20"/><path d="M4 17 H20"/>
+        <circle cx="9" cy="7" r="1.7"/><circle cx="15" cy="12" r="1.7"/><circle cx="13" cy="17" r="1.7"/>
+      </svg>`,
+      rocket: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 3 C16 5 19 9 19 13 C19 15.6 16.6 18 14 18 C10 18 5 14 5 10 C5 7.3 8 4.5 12 3 Z"/>
+        <circle cx="12" cy="11" r="1.6"/>
+      </svg>`,
+      back: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M14.5 5 L7.5 12 L14.5 19"/>
+      </svg>`,
+      close: `<svg viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,.92)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M6 6 L18 18"/><path d="M18 6 L6 18"/>
+      </svg>`,
+    };
+
+    function injectIcons(){
+      document.querySelectorAll("[data-ico]").forEach(el=>{
+        const k = el.getAttribute("data-ico");
+        el.innerHTML = ICONS[k] || ICONS.spark;
+      });
+    }
+
+    // --- UI elements ---
+    const elFeed = document.getElementById("pageFeed");
+    const elDetail = document.getElementById("pageDetail");
+    const feedGrid = document.getElementById("feedGrid");
+    const suggestPanel = document.getElementById("suggestPanel");
+    const suggestChips = document.getElementById("suggestChips");
+    const searchInput = document.getElementById("searchInput");
+    const clearRecent = document.getElementById("clearRecent");
+    const btnHelp = document.getElementById("btnHelp");
+
+    const btnBack = document.getElementById("btnBack");
+    const btnShare = document.getElementById("btnShare");
+    const detailWrap = document.getElementById("detailWrap");
+    const detailTitle = document.getElementById("detailTitle");
+
+    const actLike = document.getElementById("actLike");
+    const actSave = document.getElementById("actSave");
+    const actWant = document.getElementById("actWant");
+    const actRoute = document.getElementById("actRoute");
+
+    const sheetOverlay = document.getElementById("sheetOverlay");
+    const sheetClose = document.getElementById("sheetClose");
+    const sheetGen = document.getElementById("sheetGen");
+    const selTpl = document.getElementById("selTpl");
+    const selPref = document.getElementById("selPref");
+    const selTrans = document.getElementById("selTrans");
+
+    const toast = document.getElementById("toast");
+    const toastText = document.getElementById("toastText");
+
+    // --- App State ---
+    let currentPlace = null;
+
+    function showToast(text){
+      toastText.textContent = text;
+      toast.classList.add("show");
+      setTimeout(()=>toast.classList.remove("show"), 1800);
+    }
+
+    function setPage(which){
+      if(which==="feed"){
+        elFeed.classList.add("active");
+        elDetail.classList.remove("active");
+        window.scrollTo({top:0, behavior:"instant"});
+      }else{
+        elFeed.classList.remove("active");
+        elDetail.classList.add("active");
+        window.scrollTo({top:0, behavior:"instant"});
+      }
+      injectIcons();
+    }
+
+    // --- Suggestions logic (recent + hot + query match) ---
+    function pushRecent(token){
+      const key = `${token.type}|${token.text}`;
+      STORE.recent = STORE.recent.filter(t => `${t.type}|${t.text}` !== key);
+      STORE.recent.unshift(token);
+      STORE.recent = STORE.recent.slice(0, 8);
+      STORE.persist();
+    }
+
+    function clearRecentAll(){
+      STORE.recent = [];
+      STORE.persist();
+      renderSuggestions();
+      showToast("已清空最近搜索");
+    }
+
+    function computeSuggestions(q){
+      const query = (q||"").trim();
+      if(!query){
+        const merged = [...STORE.recent, ...hotKeywords];
+        const seen = new Set();
+        return merged.filter(t=>{
+          const k = `${t.type}|${t.text}`;
+          if(seen.has(k)) return false;
+          seen.add(k);
+          return true;
+        }).slice(0, 16);
+      }
+      const out = [];
+      // places
+      places.filter(p=>p.name.includes(query)).forEach(p=>out.push({type:"place", text:p.name, badge:"HOT"}));
+      // tags
+      const tags = Array.from(new Set(places.flatMap(p=>p.tags)));
+      tags.filter(t=>t.includes(query)).forEach(t=>out.push({type:"tag", text:t, badge:"#"}));
+      // district
+      const dists = Array.from(new Set(places.map(p=>p.district)));
+      dists.filter(d=>d.includes(query)).forEach(d=>out.push({type:"district", text:d, badge:"区"}));
+      // category
+      const cats = Array.from(new Set(places.map(p=>p.category)));
+      cats.filter(c=>c.includes(query)).forEach(c=>out.push({type:"category", text:c, badge:"类"}));
+      // unique
+      const seen = new Set();
+      return out.filter(t=>{
+        const k = `${t.type}|${t.text}`;
+        if(seen.has(k)) return false;
+        seen.add(k);
+        return true;
+      }).slice(0, 18);
+    }
+
+    function renderSuggestions(){
+      const q = searchInput.value;
+      const list = computeSuggestions(q);
+      suggestChips.innerHTML = "";
+      list.forEach(t=>{
+        const chip = document.createElement("div");
+        chip.className = "chip";
+        chip.innerHTML = `
+          <span class="ico" data-ico="${t.type==="place" ? "pin" : (t.type==="tag" ? "spark" : (t.type==="district" ? "pin" : "sliders"))}"></span>
+          <span>${escapeHTML(t.text)}</span>
+          <span class="badge">${escapeHTML(t.badge)}</span>
+        `;
+        chip.onclick = ()=> selectSuggestion(t);
+        suggestChips.appendChild(chip);
+      });
+      injectIcons();
+    }
+
+    function selectSuggestion(token){
+      pushRecent(token);
+      if(token.type==="place"){
+        const p = places.find(x=>x.name===token.text);
+        if(p){
+          openDetail(p.id);
+          return;
+        }
+      }
+      // otherwise filter feed
+      searchInput.value = token.text;
+      renderFeed();
+      renderSuggestions();
+      showToast(`已应用：${token.text}`);
+    }
+
+    // --- Feed rendering ---
+    function palette(id){
+      switch(id){
+        case "bund": return ["rgba(255,77,173,.34)", "rgba(155,96,255,.26)", "rgba(60,220,255,.18)"];
+        case "wukang": return ["rgba(60,255,170,.18)", "rgba(255,77,173,.28)", "rgba(60,220,255,.16)"];
+        case "anfu": return ["rgba(60,220,255,.22)", "rgba(155,96,255,.22)", "rgba(255,77,173,.18)"];
+        case "disney": return ["rgba(155,96,255,.30)", "rgba(255,77,173,.26)", "rgba(60,255,170,.14)"];
+        case "jingan": return ["rgba(255,77,173,.22)", "rgba(60,220,255,.18)", "rgba(155,96,255,.18)"];
+        case "yuyuan": return ["rgba(255,165,80,.18)", "rgba(255,77,173,.22)", "rgba(155,96,255,.18)"];
+        case "lujiazui": return ["rgba(60,220,255,.24)", "rgba(155,96,255,.26)", "rgba(255,77,173,.16)"];
+        case "nanxiang": return ["rgba(255,165,80,.18)", "rgba(255,77,173,.20)", "rgba(60,220,255,.14)"];
+        default: return ["rgba(255,77,173,.22)", "rgba(155,96,255,.22)", "rgba(60,220,255,.14)"];
+      }
+    }
+
+    function vibeIcon(vibe){
+      switch(vibe){
+        case "coffee": return "spark";
+        case "food": return "spark";
+        case "temple": return "spark";
+        case "fun": return "spark";
+        case "street": return "search";
+        case "skyline": return "pin";
+        default: return "pin";
+      }
+    }
+
+    function renderFeed(){
+      const q = (searchInput.value||"").trim();
+      let list = places.slice();
+      if(q){
+        list = list.filter(p =>
+          p.name.includes(q) ||
+          p.district.includes(q) ||
+          p.category.includes(q) ||
+          p.tags.some(t=>t.includes(q))
+        );
+      }
+      list.sort((a,b)=>b.heat-a.heat);
+
+      feedGrid.innerHTML = "";
+      list.forEach(p=>{
+        const pal = palette(p.id);
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `
+          <div class="cover" style="
+            background:
+              radial-gradient(300px 200px at 20% 10%, ${pal[0]}, transparent 60%),
+              radial-gradient(300px 200px at 80% 0%, ${pal[1]}, transparent 60%),
+              radial-gradient(300px 220px at 50% 120%, ${pal[2]}, transparent 60%),
+              rgba(255,255,255,.06);
+          ">
+            <div class="tape"><span class="ico" data-ico="${vibeIcon(p.vibe)}"></span><span>SH ·贴纸封面</span></div>
+            <div class="sticker">
+              ${stickerSVG(p.id)}
+            </div>
+          </div>
+          <div class="cardBody">
+            <div class="title">${escapeHTML(p.name)}</div>
+            <div class="meta">
+              <span class="tagMini">${escapeHTML(p.district)}</span>
+              <span class="tagMini">${escapeHTML(p.category)}</span>
+              <span class="tagMini">热度 ${p.heat}</span>
+            </div>
+          </div>
+        `;
+        card.onclick = ()=> {
+          pushRecent({type:"place", text:p.name, badge:"HOT"});
+          openDetail(p.id);
+        };
+        feedGrid.appendChild(card);
+      });
+      injectIcons();
+    }
+
+    // --- Detail rendering ---
+    function openDetail(placeId){
+      const p = places.find(x=>x.id===placeId);
+      if(!p) return;
+      currentPlace = p;
+
+      detailTitle.textContent = p.name;
+      const pack = packs[p.id] || fallbackPack(p);
+
+      detailWrap.innerHTML = `
+        <div class="hero">
+          <div class="heroCover">
+            <div class="bg"></div>
+            <div class="blob"></div>
+            <div class="wave"></div>
+
+            <div class="topTape">
+              <span class="ico" data-ico="spark"></span>
+              SH · GUIDE
+            </div>
+
+            <div class="qface">
+              <div class="eyes"><div class="eye"></div><div class="eye"></div></div>
+              <div class="cheeks"><div class="cheek"></div><div class="cheek"></div></div>
+              <div class="qico ico" data-ico="${vibeIcon(p.vibe)}"></div>
+            </div>
+
+            <div class="sticker" style="position:absolute; inset:0; display:grid; place-items:center; opacity:.95; pointer-events:none;">
+              ${stickerSVG(p.id, true)}
+            </div>
+          </div>
+
+          <div class="heroInfo">
+            <div class="heroTitle">
+              ${escapeHTML(p.name)}
+              <span class="pill"><span class="ico" data-ico="pin"></span>${escapeHTML(p.district)}</span>
+              <span class="pill"><span class="ico" data-ico="sliders"></span>${escapeHTML(p.category)}</span>
+              <span class="pill pink"><span class="ico" data-ico="flame"></span>热度 ${p.heat}</span>
+              <span class="pill mint"><span class="ico" data-ico="spark"></span>预置内容包</span>
+            </div>
+            <div style="font-size:12px; font-weight:900; color: rgba(255,255,255,.60); line-height:1.5;">
+              ${escapeHTML(pack.sourceLabel)}
+            </div>
+          </div>
+        </div>
+
+        ${sectionHTML("30秒看懂", "冷启动可用", "spark", listHTML(pack.quickLook))}
+        ${sectionHTML("最佳时间", "建议错峰", "clock", pillsHTML(pack.bestTime, "mint"))}
+        ${sectionHTML("机位 / 必做", "好出片", "pin", listHTML(pack.photoSpots.map(x=>`${x.name}：${x.tip}`)))}
+        ${sectionHTML("避坑提醒", "别踩雷", "sliders", listHTML(pack.pitfalls))}
+        ${sectionHTML("预置路线（冷启动）", "可一键生成", "route", routesHTML(pack.routes))}
+      `;
+
+      refreshActionsUI();
+      setPage("detail");
+    }
+
+    function refreshActionsUI(){
+      if(!currentPlace) return;
+      const id = currentPlace.id;
+      actLike.classList.toggle("on", STORE.liked.has(id));
+      actSave.classList.toggle("on", STORE.saved.has(id));
+      actWant.classList.toggle("on", STORE.want.has(id));
+    }
+
+    // --- Route sheet ---
+    function openSheet(){ sheetOverlay.classList.add("show"); }
+    function closeSheet(){ sheetOverlay.classList.remove("show"); }
+
+    function generateRoutePreview(){
+      if(!currentPlace) return;
+      const pack = packs[currentPlace.id] || fallbackPack(currentPlace);
+      const tpl = selTpl.value;
+      const pref = selPref.value;
+      const trans = selTrans.value;
+
+      const match = pack.routes.find(r=>r.template===tpl) || pack.routes[0];
+      const title = match ? match.title : "（暂无）";
+      closeSheet();
+      showToast(`已生成：${title} · ${pref} · ${trans}`);
+    }
+
+    // --- Actions ---
+    actLike.onclick = ()=>{
+      if(!currentPlace) return;
+      const id = currentPlace.id;
+      if(STORE.liked.has(id)){ STORE.liked.delete(id); showToast("已取消喜欢"); }
+      else { STORE.liked.add(id); showToast("已喜欢"); }
+      STORE.persist(); refreshActionsUI();
+    };
+    actSave.onclick = ()=>{
+      if(!currentPlace) return;
+      const id = currentPlace.id;
+      if(STORE.saved.has(id)){ STORE.saved.delete(id); showToast("已取消收藏"); }
+      else { STORE.saved.add(id); showToast("已收藏"); }
+      STORE.persist(); refreshActionsUI();
+    };
+    actWant.onclick = ()=>{
+      if(!currentPlace) return;
+      const id = currentPlace.id;
+      if(STORE.want.has(id)){ STORE.want.delete(id); showToast("已取消想去"); }
+      else { STORE.want.add(id); showToast("已加入想去"); }
+      STORE.persist(); refreshActionsUI();
+    };
+    actRoute.onclick = ()=> openSheet();
+
+    // --- Top events ---
+    btnBack.onclick = ()=> setPage("feed");
+    btnShare.onclick = ()=> showToast("预览版：可接入分享/海报生成");
+    btnHelp.onclick = ()=> showToast("提示：输入关键字可联想；点卡片进详情；底部可一键生成路线");
+    clearRecent.onclick = clearRecentAll;
+
+    // sheet events
+    sheetClose.onclick = closeSheet;
+    sheetOverlay.onclick = (e)=>{ if(e.target===sheetOverlay) closeSheet(); }
+    sheetGen.onclick = generateRoutePreview;
+
+    // tabs (visual only)
+    document.querySelectorAll(".tab").forEach(t=>{
+      t.onclick = ()=>{
+        document.querySelectorAll(".tab").forEach(x=>x.classList.remove("active"));
+        t.classList.add("active");
+        showToast(`切换：${t.dataset.tab}（预览）`);
+      };
+    });
+
+    // search input
+    searchInput.addEventListener("input", ()=>{
+      renderSuggestions();
+      renderFeed();
+    });
+    searchInput.addEventListener("focus", ()=>{
+      suggestPanel.classList.remove("hide");
+      renderSuggestions();
+    });
+    document.addEventListener("keydown", (e)=>{
+      if(e.key==="Escape"){
+        searchInput.blur();
+        searchInput.value = "";
+        renderFeed();
+        renderSuggestions();
+        showToast("已清空搜索");
+      }
+    });
+
+    // helpers
+    function escapeHTML(s){
+      return String(s)
+        .replaceAll("&","&amp;")
+        .replaceAll("<","&lt;")
+        .replaceAll(">","&gt;")
+        .replaceAll('"',"&quot;")
+        .replaceAll("'","&#39;");
+    }
+
+    function sectionHTML(title, badge, icon, inner){
+      return `
+        <div class="section">
+          <div class="sectionHead">
+            <span class="ico" data-ico="${icon}"></span>
+            <span>${escapeHTML(title)}</span>
+            <span class="right">${escapeHTML(badge)}</span>
+          </div>
+          ${inner}
+        </div>
+      `;
+    }
+
+    function listHTML(arr){
+      return `
+        <div class="list">
+          ${arr.map(t=>`
+            <div class="li">
+              <div class="dot"></div>
+              <div>${escapeHTML(t)}</div>
+            </div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function pillsHTML(arr, style){
+      const cls = style==="mint" ? "pill mint" : "pill";
+      return `
+        <div class="hscroll">
+          ${arr.map(t=>`
+            <div class="${cls}"><span class="ico" data-ico="clock"></span>${escapeHTML(t)}</div>
+          `).join("")}
+        </div>
+      `;
+    }
+
+    function routesHTML(routes){
+      return routes.map(r=>{
+        return `
+          <div class="routeCard">
+            <div class="routeTitle">
+              <span class="ico" data-ico="route"></span>
+              <span>${escapeHTML(r.title)}</span>
+              <span class="spacer"></span>
+              <span class="pill">${tplLabel(r.template)}</span>
+            </div>
+            <div class="chipsMini">
+              ${r.tags.map(t=>`<span class="tagMini">${escapeHTML(t)}</span>`).join("")}
+            </div>
+            ${r.stops.map(s=>`
+              <div class="stop">
+                <div class="bubble"></div>
+                <div>
+                  <div class="name">${escapeHTML(s.name)} <span class="min">${s.durationMin}min</span></div>
+                  <div class="note">${escapeHTML(s.note)}</div>
+                </div>
+              </div>
+            `).join("")}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function tplLabel(t){
+      if(t==="threeHours") return "3小时";
+      if(t==="halfDay") return "半日";
+      if(t==="oneDay") return "一日";
+      return t;
+    }
+
+    function stickerSVG(id, big=false){
+      const pal = palette(id);
+      const w = big ? 260 : 180;
+      const h = big ? 260 : 180;
+      // cute blob + stars + label
+      return `
+      <svg width="${w}" height="${h}" viewBox="0 0 260 260" fill="none" xmlns="http://www.w3.org/2000/svg" style="filter: drop-shadow(0 18px 22px rgba(0,0,0,.28));">
+        <defs>
+          <linearGradient id="g" x1="28" y1="20" x2="240" y2="240">
+            <stop stop-color="${pal[0]}"/><stop offset="0.5" stop-color="${pal[1]}"/><stop offset="1" stop-color="${pal[2]}"/>
+          </linearGradient>
+        </defs>
+        <path d="M56 128c-14-32 10-70 48-78 36-8 56 18 84 8 30-10 58 8 64 38 6 30-12 46-8 72 5 34-18 64-52 66-30 2-44-20-74-12-30 8-46 24-70 10-24-14-22-50 4-66z" fill="url(#g)" opacity="0.95"/>
+        <path d="M50 132c-13-30 11-66 45-73 34-7 54 17 80 8 28-9 54 8 60 35 6 28-11 43-7 67 5 32-17 60-49 62-28 2-41-19-69-11-28 7-43 23-65 10-22-13-20-47 5-98z"
+              fill="none" stroke="rgba(255,255,255,.22)" stroke-width="2"/>
+        <g fill="rgba(255,255,255,.75)" opacity="0.95">
+          <circle cx="44" cy="56" r="3"/><circle cx="214" cy="52" r="3"/><circle cx="196" cy="90" r="2"/>
+          <path d="M210 122l4 10 10 4-10 4-4 10-4-10-10-4 10-4 4-10z" opacity="0.8"/>
+        </g>
+        <g>
+          <rect x="56" y="170" width="150" height="44" rx="22" fill="rgba(0,0,0,.22)" stroke="rgba(255,255,255,.14)"/>
+          <text x="76" y="198" fill="rgba(255,255,255,.92)" font-size="15" font-weight="900" font-family="ui-rounded, system-ui">Q版攻略</text>
+        </g>
+      </svg>
+      `;
+    }
+
+    // init
+    injectIcons();
+    renderSuggestions();
+    renderFeed();
+
+    // expose quick open (dev)
+    window.openDetail = openDetail;
+  </script>
+</body>
+</html>
